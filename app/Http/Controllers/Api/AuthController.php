@@ -37,14 +37,14 @@ class AuthController extends Controller
     public function login(Request $request){
         $request->validate([
             'login'=>'required',
-            'paswword' => 'required'
+            'password' => 'required'
         ]);
 
         $login = $request->login;
 
         $field = preg_match('/^[1-9][0-9]{0,15}$/',$login) ? 'phone' : 'username';
 
-        if(!Auth::attempt([$filed => $login, 'password' => $request->password])){
+        if(!Auth::attempt([$field => $login, 'password' => $request->password])){
             return response()->json([
                 'status' => 'failed',
                 'message' =>'Invalid Crendetials'
@@ -67,5 +67,12 @@ class AuthController extends Controller
             'status' => 'true',
             'message' => 'Logged out'
         ]);
+    }
+
+    public function user(Request $request){
+       // $user = Auth::User();
+
+        return response()->json($request->user());
+
     }
 }

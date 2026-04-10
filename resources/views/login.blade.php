@@ -30,11 +30,38 @@
 <p id="msg"></p>
 
 <script>
+async function checkLogin() {
+    let token = localStorage.getItem("token");
+
+    if (!token) return; // no token → stay on login
+
+    try {
+        let response = await fetch("/api/auth/user", {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        if (response.ok) {
+            // ✅ valid user → redirect
+            window.location.href = "/dashboard";
+        } else {
+            // ❌ invalid token → remove it
+            localStorage.removeItem("token");
+        }
+
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+checkLogin();
+
     $('#loginForm').submit(function(e){
         e.preventDefault();
         console.log(e);
         $.ajax({
-            url: 'api/login',
+            url: 'api/auth/login',
             type: "POST",
             data:{
                 login: $("input[name=login]").val(),
@@ -43,7 +70,8 @@
             success:function(res){
                 localStorage.setItem("token", res.token);
                 $("#msg").text("Login Successfully");
-            }
+                window.location.href="/dashboard";
+            },
             error:function(){
                 $("#msg").text('Invalid Token');
             }
